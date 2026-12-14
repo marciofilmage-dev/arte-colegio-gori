@@ -20,6 +20,7 @@ h2{font-size:clamp(1.6rem,3vw,2.25rem);line-height:1.2;margin:5px 0 12px}h3{marg
 .sectionhead{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:38px 0 12px}.tag{display:inline-block;background:#f1eaff;color:#5934a8;padding:4px 10px;border-radius:30px;font-size:.78rem;font-weight:800}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 6px 20px #2d1d5010}.card p{margin:8px 0;color:var(--muted)}.card ul{padding-left:19px;margin:10px 0}.card li{margin:5px 0}.icon{font-size:1.7rem;margin-bottom:8px}.lesson{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.lesson .card{padding:24px}.lesson h3{color:var(--purple)}
 .callout{background:#fff4e8;border-left:4px solid var(--orange);padding:15px 18px;border-radius:10px;margin:18px 0}.video{display:block;background:#f4efff;border:1px solid #e5dafb;border-radius:15px;padding:15px;text-decoration:none;color:#48268e;font-weight:750}.video small{display:block;color:var(--muted);font-weight:500}
+.lesson-task{border-top:3px solid #e8defa}.video:hover{background:#ebe2ff;transform:translateY(-2px)}.video{transition:.18s}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.action{background:var(--purple);color:white}.action.secondary{background:#eee8fa;color:#45268d}
 .quizq{padding:14px 0;border-bottom:1px solid var(--line)}.quizq label{display:block;margin:5px 0;cursor:pointer}.result{font-weight:800;margin-top:12px}
 footer{background:#21183a;color:#eee8ff;padding:30px 5vw;text-align:center}footer a{color:#f7c7e1}
@@ -60,12 +61,12 @@ footer{background:#21183a;color:#eee8ff;padding:30px 5vw;text-align:center}foote
 <div class="callout" id="skillText"></div>
 </section>
 <section id="atividades">
-<div class="sectionhead"><div><div class="eyebrow">Mão na massa</div><h2>Atividades para praticar</h2></div><span class="tag">Produção + reflexão</span></div>
+<div class="sectionhead"><div><div class="eyebrow">Mão na massa</div><h2>Atividades para trabalhar em sala</h2></div><span class="tag">Produção + reflexão</span></div>
 <div id="activityCards" class="grid"></div>
 <div class="actions"><button class="action" onclick="window.print()">Imprimir conteúdo e atividades</button><button class="action secondary" onclick="downloadActivity()">Baixar atividades em TXT</button></div>
 </section>
 <section id="videos">
-<div class="sectionhead"><div><div class="eyebrow">Aprofundamento</div><h2>Vídeos e referências audiovisuais</h2></div></div>
+<div class="sectionhead"><div><div class="eyebrow">Aprofundamento</div><h2>Vídeos organizados por conteúdo</h2></div></div>
 <p class="muted">Os links abrem pesquisas direcionadas no YouTube para localizar vídeos educativos relacionados ao tema. Confira o conteúdo e a adequação antes de indicar à turma.</p>
 <div id="videoLinks" class="grid"></div>
 </section>
@@ -110,14 +111,25 @@ const curriculum = {
 }
 };
 let grade=6,term=1;
+function makeClassTask(topic,i){
+ const methods=[
+ ["Leitura e registro","Em duplas, leiam o conteúdo sobre "+topic+". Registrem cinco palavras-chave, expliquem três conceitos com suas próprias palavras e elaborem uma pergunta para a turma."],
+ ["Análise de referências","Observe duas imagens ou exemplos relacionados a "+topic+". Compare materiais, formas, cores, técnicas, época ou contexto cultural. Registre três semelhanças e três diferenças."],
+ ["Experimentação artística","Realize uma produção autoral inspirada em "+topic+" usando materiais disponíveis na sala. Planeje antes, experimente duas possibilidades e escolha a solução que melhor comunica sua ideia."],
+ ["Criação em grupo","Em grupo, desenvolvam uma pequena produção ou apresentação sobre "+topic+". Distribuam funções, organizem as etapas e preparem uma explicação de até dois minutos."],
+ ["Socialização e apreciação","Apresentem o trabalho sobre "+topic+". Os colegas farão uma apreciação respeitosa, apontando um aspecto interessante, uma descoberta e uma pergunta. Finalize com uma autoavaliação."]
+ ];
+ return methods[i%methods.length];
+}
 function render(){
- const d=curriculum[grade][term];document.getElementById('gradeTitle').innerHTML='<h3>'+d.title+'</h3><p class="muted">Conteúdos de estudo organizados como sequência didática de apoio.</p>';
- document.getElementById('cards').innerHTML=d.topics.map((t,i)=>'<article class="card"><div class="icon">'+['🎨','🖌️','🧩','🎭','🎵'][i%5]+'</div><span class="tag">Aula '+(i+1)+'</span><h3>'+t+'</h3><p>Leia a explicação, observe referências e desenvolva a proposta prática correspondente.</p></article>').join('');
+ const d=curriculum[grade][term];
+ document.getElementById('gradeTitle').innerHTML='<h3>'+d.title+'</h3><p class="muted">Cada conteúdo corresponde a uma aula/etapa, com atividade prática e vídeo de apoio.</p>';
+ document.getElementById('cards').innerHTML=d.topics.map((t,i)=>'<article class="card"><div class="icon">'+['🎨','🖌️','🧩','🎭','🎵'][i%5]+'</div><span class="tag">Conteúdo '+(i+1)+'</span><h3>'+t+'</h3><p>Estude o conceito, observe exemplos e realize a atividade de sala correspondente.</p><a href="#atividades">Ver atividade desta aula ↓</a></article>').join('');
  document.getElementById('lessonTitle').textContent=d.topics[0];
  document.getElementById('lessonText').innerHTML='<p>'+d.text+'</p><p><b>Para registrar no caderno:</b> escreva a ideia principal do texto, destaque três conceitos e formule uma pergunta que gostaria de investigar.</p>';
  document.getElementById('skillText').textContent=d.skill;
- document.getElementById('activityCards').innerHTML=d.activities.map((a,i)=>'<article class="card"><span class="tag">Proposta '+(i+1)+'</span><h3>'+['Investigar','Experimentar','Compartilhar'][i]+'</h3><p>'+a+'</p><p><b>Registro:</b> apresente seu trabalho e explique suas escolhas.</p></article>').join('');
- document.getElementById('videoLinks').innerHTML=d.videos.map((v,i)=>'<a class="video" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(v)+'">▶ '+['Vídeo de introdução','Aprofundamento','Exemplo e prática'][i]+'<small>'+v+'</small></a>').join('');
+ document.getElementById('activityCards').innerHTML=d.topics.map((topic,i)=>{const task=makeClassTask(topic,i);return '<article class="card lesson-task"><span class="tag">Aula '+(i+1)+' • Atividade de sala</span><h3>'+topic+'</h3><b>'+task[0]+'</b><p>'+task[1]+'</p><p><b>Registro:</b> caderno, desenho, produção artística ou apresentação, conforme a proposta.</p><p><b>Tempo sugerido:</b> 1 aula de 50 minutos.</p></article>';}).join('');
+ document.getElementById('videoLinks').innerHTML=d.topics.map((topic,i)=>'<a class="video" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(topic+' arte aula explicação')+'">▶ Aula '+(i+1)+': '+topic+'<small>Pesquisar vídeos explicativos e exemplos no YouTube</small></a>').join('');
  renderQuiz();
 }
 const questions=[
@@ -132,7 +144,7 @@ function gradeQuiz(){let score=0,answered=0;questions.forEach((q,i)=>{let x=docu
 function resetQuiz(){renderQuiz();}
 document.querySelectorAll('.gradebtn').forEach(b=>b.addEventListener('click',()=>{grade=+b.dataset.grade;document.querySelectorAll('.gradebtn').forEach(x=>x.classList.toggle('active',x===b));render();}));
 document.querySelectorAll('.termbtn').forEach(b=>b.addEventListener('click',()=>{term=+b.dataset.term;document.querySelectorAll('.termbtn').forEach(x=>x.classList.toggle('active',x===b));render();}));
-function downloadActivity(){const d=curriculum[grade][term];const t=d.title+'\n\n'+d.text+'\n\nATIVIDADES\n'+d.activities.map((x,i)=>(i+1)+'. '+x).join('\n')+'\n\nHABILIDADES\n'+d.skill;const blob=new Blob([t],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='arte-'+grade+'ano-'+term+'trimestre.txt';a.click();URL.revokeObjectURL(a.href);}
+function downloadActivity(){const d=curriculum[grade][term];const tasks=d.topics.map((topic,i)=>{const t=makeClassTask(topic,i);return 'AULA '+(i+1)+' — '+topic+'\\n'+t[0]+'\\n'+t[1];}).join('\\n\\n');const t=d.title+'\\n\\nTEXTO DE APOIO\\n'+d.text+'\\n\\nATIVIDADES DE SALA\\n'+tasks+'\\n\\nHABILIDADES\\n'+d.skill;const blob=new Blob([t],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='arte-'+grade+'ano-'+term+'trimestre.txt';a.click();URL.revokeObjectURL(a.href);}
 render();
 </script>
 </body></html>
